@@ -1,34 +1,37 @@
 /* ---------- cover sheet (A4 HTML → canvas) ---------- */
 function coverHTML(m) {
+  /* แบบฟอร์ม "ใบรับรองแทนใบเสร็จรับเงิน" ตามแบบที่กรมสรรพากรแนะนำ */
   const who = m.who, ap = m.approver;
-  const cb = (on, k, v) => '<div class="cb"><span class="box' + (on ? ' on' : '') + '"></span><span class="k">' + k + '</span><span class="v">' + esc(on ? v : '') + '</span></div>';
-  const rows = [];
-  rows.push('<tr class="catrow"><td class="n"></td><td>' + esc(m.cat.name) + '</td><td class="amt">' + money(m.amount) + '</td></tr>');
-  m.items.forEach((it, i) => rows.push('<tr><td class="n">' + (i + 1) + '</td><td>' + esc(it.desc) + '</td><td class="amt">' + (m.items.length > 1 ? money(it.amount) : '') + '</td></tr>'));
-  for (let i = rows.length; i < 14; i++) rows.push('<tr><td class="n"></td><td></td><td class="amt"></td></tr>');
+  const co = state.cfg.companyName || 'บริษัท ไทยเอ็มเบดเด็ดซิสเต็มแอนด์โรโบติกส์ จำกัด';
+  const d = thDate(m.date);
+  const note = [m.ctDetail, m.vendor ? 'ร้าน/ผู้รับเงิน: ' + m.vendor : ''].filter(Boolean).join(' · ');
+  const one = m.items.length === 1;
+  const rows = m.items.map((it, i) => '<tr><td class="d">' + d + '</td><td>' + esc(it.desc) + '</td><td class="amt">' + money(one ? m.amount : it.amount) + '</td><td class="nt">' + (i === 0 ? esc(note) : '') + '</td></tr>');
+  for (let i = rows.length; i < 10; i++) rows.push('<tr><td class="d"></td><td></td><td class="amt"></td><td class="nt"></td></tr>');
   const sig = src => src ? '<img src="' + src + '" alt="">' : '';
   const whoSig = who.drawn || who.sig;
-  return '<div class="top"><div class="co"><img src="' + LOGO_DATA + '" alt=""><div><b>' + esc(state.cfg.companyName || 'บริษัท ไทยเอ็มเบดเด็ดซิสเต็มแอนด์โรโบติกส์ จำกัด') + '</b>Thai Embedded System and Robotics Co., Ltd.' + (state.cfg.companyTaxId ? ' · เลขผู้เสียภาษี ' + esc(state.cfg.companyTaxId) : '') + '</div></div><div>หมวดหมู่: ' + esc(m.cat.name) + '</div></div>' +
-    '<div class="ttl">เอกสารประกอบการเบิกค่าใช้จ่าย<br>ในกรณีที่ค่าใช้จ่ายไม่สามารถจัดหาหลักฐานการชำระเงินได้</div>' +
-    '<div class="fr"><span class="k">ชื่อผู้ขอเบิก</span><span class="v">' + esc(who.fullName || who.nick) + '</span><span class="k" style="min-width:auto;margin-left:30px">วันที่</span><span class="v short">' + thDate(m.date) + '</span></div>' +
-    '<div class="fr"><span class="k">แผนก</span><span class="v" style="flex:0 0 330px">' + esc(who.dept || '') + '</span></div>' +
-    '<div class="fr" style="margin-top:8px"><span class="k">รายละเอียดค่าใช้จ่าย</span></div>' +
-    cb(m.coverType === 'ค่าพาหนะ', 'ค่าพาหนะ <span style="font-weight:400">ค่าแท็กซี่, ค่ารถเมล์, ค่ารถ จยย., ค่าทางด่วน อื่นๆ …… ระบุหมายเลขทะเบียน</span>', m.ctDetail) +
-    cb(m.coverType === 'ค่าสินค้าและบริการ', 'ค่าสินค้าและบริการ <span style="font-weight:400">ระบุสาเหตุของการซื้อสินค้า/บริการที่ไม่มีใบเสร็จรับเงิน</span>', m.ctDetail) +
-    cb(m.coverType === 'อื่นๆ', 'อื่นๆ <span style="font-weight:400">ระบุ</span>', m.ctDetail) +
-    '<table><thead><tr><th style="width:64px">ลำดับ</th><th>รายละเอียด</th><th style="width:150px">จำนวนเงิน (บาท)</th></tr></thead><tbody>' + rows.join('') +
-    '<tr class="tot"><td colspan="2"><span style="float:left">จำนวนเงิน (ตัวอักษร) : &nbsp; ' + esc(bahtText(m.amount)) + '</span><span style="float:right">รวมจำนวนเงิน</span></td><td class="amt">' + money(m.amount) + '</td></tr></tbody></table>' +
-    '<table class="sigt"><tr><td>ลงชื่อ</td><td class="line">' + sig(whoSig) + '</td><td>ผู้ขอเบิก</td><td class="gap"></td><td>ลงชื่อ</td><td class="line">' + sig(ap.sig) + '</td><td>ผู้อนุมัติ</td></tr>' +
-    '<tr><td>วันที่</td><td class="date">' + thDate(m.date) + '</td><td></td><td class="gap"></td><td>วันที่</td><td class="date">' + thDate(m.date) + '</td><td></td></tr>' +
-    '<tr><td></td><td style="text-align:center;font-size:12px;color:#444">(' + esc(who.fullName || who.nick) + ')</td><td></td><td class="gap"></td><td></td><td style="text-align:center;font-size:12px;color:#444">(' + esc(ap.fullName || ap.nick) + ')</td><td></td></tr></table>' +
-    '<div class="foot"><span>' + esc(ap.fullName || ap.nick) + ' — ผู้อนุมัติ · ' + (m.vendor ? 'ร้าน/แพลตฟอร์ม: ' + esc(m.vendor) + ' · ' : '') + 'จ่ายด้วย' + esc(m.pay) + '</span><span>หลักฐานแนบท้าย ' + (m.files.pay.length + m.files.fx.length + m.files.other.length) + ' ไฟล์ · TESR Ledger</span></div>';
+  const whoName = esc(who.fullName || who.nick), apName = esc(ap.fullName || ap.nick);
+  return '<div class="top"><div class="co"><img src="' + LOGO_DATA + '" alt=""><div><b>' + esc(co) + '</b>Thai Embedded System and Robotics Co., Ltd.' + (state.cfg.companyTaxId ? ' · เลขผู้เสียภาษี ' + esc(state.cfg.companyTaxId) : '') + '</div></div><div>หมวดหมู่: ' + esc(m.cat.name) + '</div></div>' +
+    '<div class="ttl">ใบรับรองแทนใบเสร็จรับเงิน</div>' +
+    '<div class="buyer"><span class="v">' + esc(co) + '</span> (ผู้ซื้อ/ผู้รับบริการ)</div>' +
+    '<table class="rc' + (rows.length > 14 ? ' tight' : '') + '" style="--rh:' + Math.max(22, Math.min(36, Math.floor(425 / rows.length))) + 'px"><thead><tr><th style="width:118px">วัน เดือน ปี</th><th>รายละเอียดรายจ่าย</th><th style="width:112px">จำนวนเงิน</th><th style="width:150px">หมายเหตุ</th></tr></thead><tbody>' + rows.join('') +
+    '<tr class="tot"><td colspan="2">รวมทั้งสิ้น</td><td class="amt">' + money(m.amount) + '</td><td class="nb"></td></tr></tbody></table>' +
+    '<div class="ln ind"><span class="k">รวมทั้งสิ้น (ตัวอักษร)</span><span class="v c">' + esc(bahtText(m.amount)) + '</span></div>' +
+    '<div class="cert">' +
+    '<div class="ln ind2"><span class="k">ข้าพเจ้า</span><span class="v c">' + whoName + '</span><span class="k">(ผู้เบิกจ่าย) ตำแหน่ง</span><span class="v c">' + esc(who.dept || '') + '</span></div>' +
+    '<div class="ln"><span class="k">ขอรับรองว่า รายจ่ายข้างต้นนี้ไม่อาจเรียกเก็บใบเสร็จรับเงินจากผู้รับได้ และข้าพเจ้าได้จ่ายไปในงานของทาง</span></div>' +
+    '<div class="ln"><span class="k">บริษัท /ห้างหุ้นส่วนจำกัด โดยแท้ ตั้งแต่วันที่</span><span class="v c">' + d + '</span><span class="k">ถึงวันที่</span><span class="v c">' + d + '</span></div>' +
+    '</div>' +
+    '<div class="sg"><div class="row"><span>ลงชื่อ</span><span class="line">' + sig(whoSig) + '</span><span>(ผู้เบิกจ่าย)</span></div><div class="nm">(' + whoName + ')</div>' +
+    '<div class="row"><span>ลงชื่อ</span><span class="line">' + sig(ap.sig) + '</span><span>(ผู้อนุมัติ)</span></div><div class="nm">(' + apName + ')</div></div>' +
+    '<div class="foot"><span>ประเภท: ' + esc(m.coverType || '-') + ' · จ่ายด้วย' + esc(m.pay) + '</span><span>หลักฐานแนบท้าย ' + (m.files.pay.length + m.files.fx.length + m.files.other.length) + ' ไฟล์ · TESR Ledger</span></div>';
 }
 async function renderCoverCanvas(m) {
   const el = $('coverRender'); el.innerHTML = coverHTML(m);
   try { await document.fonts.load('14px Sarabun'); await document.fonts.load('700 16px Sarabun'); await document.fonts.ready; } catch (e) { /* ใช้ฟอนต์สำรอง */ }
   await Promise.race([Promise.all($$('img', el).map(img => img.complete ? null : new Promise(res => { img.onload = img.onerror = res; }))), new Promise(res => setTimeout(res, 4000))]);
   const zone = $('renderZone'); zone.style.cssText = 'position:fixed;left:0;top:0;width:794px;z-index:5;';   // นำเข้าหน้าจอชั่วคราวให้ html2canvas วาดได้ครบ (ถูกบังด้วยหน้ากำลังทำงาน)
-  busy(true, 'กำลังจัดหน้าใบปะหน้า…');
+  busy(true, 'กำลังจัดหน้าใบรับรองแทนใบเสร็จ…');
   try { return await html2canvas(el, { scale: CONFIG.PAGE_W / 794, backgroundColor: '#ffffff', useCORS: true, logging: false, width: 794, height: 1123, windowWidth: 794, scrollX: 0, scrollY: 0 }); }
   finally { zone.style.cssText = ''; busy(false); }
 }
@@ -43,7 +46,7 @@ async function evidencePages(m, startNo) {
   const newPage = first => {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     if (logoImg) x.drawImage(logoImg, W - M - 78, M - 10, 78, 78);
-    x.fillStyle = '#000'; x.font = font(30, true); x.fillText(m.hasReceipt ? 'หลักฐานค่าใช้จ่าย' : 'หลักฐานประกอบใบปะหน้า', M, M + 28);
+    x.fillStyle = '#000'; x.font = font(30, true); x.fillText(m.hasReceipt ? 'หลักฐานค่าใช้จ่าย' : 'หลักฐานประกอบใบรับรองแทนใบเสร็จ', M, M + 28);
     x.font = font(20, false); x.fillStyle = '#333';
     const line1 = 'วันที่ ' + thDate(m.date) + ' · ' + (m.who.fullName || m.who.nick) + (m.who.dept ? ' (' + m.who.dept + ')' : '') + ' · ' + money(m.amount) + ' บาท';
     const line2 = 'หมวดหมู่: ' + m.cat.name + (m.vendor ? ' · ' + m.vendor : '') + (m.desc ? ' · ' + m.desc : '');
@@ -93,7 +96,7 @@ async function pdfPageCount(f) {
 }
 async function buildPreview() {
   const m = model(); state.model = m;
-  $('summ').innerHTML = [['ผู้บันทึก', esc(m.who.nick) + (m.who.fullName ? ' — ' + esc(m.who.fullName) : '') + (m.who.dept ? ' (' + esc(m.who.dept) + ')' : '')], ['ประเภท', m.hasReceipt ? 'มีใบเสร็จ' : 'ไม่มีใบเสร็จ — ใบปะหน้า'], ['หมวดหมู่ / โฟลเดอร์', esc(m.cat.folder)], ['วันที่จ่าย', thDateLong(m.date)], ['จำนวนเงิน', '<b class="mono">' + money(m.amount) + ' บาท</b>'], ['จ่ายด้วย', esc(m.pay)], ['รายละเอียด', esc(m.desc || '—')], ['ผู้อนุมัติ', esc(m.approver.fullName || m.approver.nick)]].map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+  $('summ').innerHTML = [['ผู้บันทึก', esc(m.who.nick) + (m.who.fullName ? ' — ' + esc(m.who.fullName) : '') + (m.who.dept ? ' (' + esc(m.who.dept) + ')' : '')], ['ประเภท', m.hasReceipt ? 'มีใบเสร็จ' : 'ไม่มีใบเสร็จ — ใบรับรองแทนใบเสร็จรับเงิน'], ['หมวดหมู่ / โฟลเดอร์', esc(m.cat.folder)], ['วันที่จ่าย', thDateLong(m.date)], ['จำนวนเงิน', '<b class="mono">' + money(m.amount) + ' บาท</b>'], ['จ่ายด้วย', esc(m.pay)], ['รายละเอียด', esc(m.desc || '—')], ['ผู้อนุมัติ', esc(m.approver.fullName || m.approver.nick)]].map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
   const warns = [];
   if (!m.hasReceipt && !(m.who.drawn || m.who.sig)) warns.push(banner('warn', 'ลายเซ็น', 'ยังไม่มีลายเซ็นผู้ขอเบิก — เอกสารจะเว้นช่องไว้เซ็นบนกระดาษ (กลับไปขั้นที่ 1 เพื่อวาด/อัปโหลดได้)'));
   if (m.files.fx.length) warns.push(banner('ok', 'ต่างประเทศ', 'แนบหลักฐานตอนโอนสกุลต่างประเทศ ' + m.files.fx.length + ' ไฟล์ พร้อมหลักฐานยอดบาท ' + m.files.pay.length + ' ไฟล์'));
@@ -105,7 +108,7 @@ async function buildPreview() {
     const g = pdfGroups(m);
     let headPages = 0; for (const f of g.head) headPages += await pdfPageCount(f);      // ใบเสร็จที่เป็น PDF อยู่หน้าแรกเสมอ
     const pages = [];
-    if (!m.hasReceipt) pages.push({ canvas: await renderCoverCanvas(m), label: 'ใบปะหน้า' });
+    if (!m.hasReceipt) pages.push({ canvas: await renderCoverCanvas(m), label: 'ใบรับรองแทนใบเสร็จรับเงิน' });
     (await evidencePages(m, headPages + pages.length + 1)).forEach(p => pages.push({ canvas: p.canvas, label: 'หลักฐาน' }));
     state.pages = pages;
     pv.innerHTML = g.head.map(f => '<div class="pg pgpdf">📄 ใบเสร็จ (PDF): ' + esc(f.name) + '<br><small>' + (f.pdfPages || '?') + ' หน้า — เป็นหน้าแรกของเอกสาร</small></div>').join('') +

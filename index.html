@@ -8,17 +8,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="TESR Ledger">
 <title>TESR Ledger — บันทึกรายจ่าย</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2.4.4">
-<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=2.4.4">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2.4.4">
-<link rel="manifest" href="manifest.webmanifest?v=2.4.4">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2.5.0">
+<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=2.5.0">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2.5.0">
+<link rel="manifest" href="manifest.webmanifest?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<link rel="stylesheet" href="styles.css?v=2.4.4">
+<link rel="stylesheet" href="styles.css?v=2.5.0">
 </head>
 <body>
 <header>
@@ -84,7 +84,7 @@
     <h1>มีใบเสร็จไหม<small>ใบเสร็จ ใบกำกับภาษี บิลเงินสด หรือใบแจ้งหนี้ที่ระบุผู้ขาย</small></h1>
     <div class="big">
       <button class="choice" type="button" data-r="yes"><span class="ic">🧾</span><b>มีใบเสร็จ</b><span>ถ่ายใบเสร็จ + แนบสลิปโอน แล้วเลือกหมวด — ระบบรวมเป็น PDF เก็บเข้าโฟลเดอร์ให้</span></button>
-      <button class="choice" type="button" data-r="no"><span class="ic">📝</span><b>ไม่มีใบเสร็จ</b><span>กรอกใบปะหน้า (เอกสารประกอบการเบิก) ระบุหมวดและใช้กับอะไร + แนบสลิป/หลักฐานจ่าย</span></button>
+      <button class="choice" type="button" data-r="no"><span class="ic">📝</span><b>ไม่มีใบเสร็จ</b><span>กรอกใบรับรองแทนใบเสร็จรับเงิน (แบบที่สรรพากรแนะนำ) ระบุหมวดและใช้กับอะไร + แนบสลิป/หลักฐานจ่าย</span></button>
     </div>
   </div>
 
@@ -157,7 +157,7 @@
     <!-- 4B: no receipt = cover sheet -->
     <div id="s4b" class="hidden">
       <div class="card">
-        <h2>1 · ใบปะหน้า (เอกสารประกอบการเบิกค่าใช้จ่าย)</h2>
+        <h2>1 · ใบรับรองแทนใบเสร็จรับเงิน</h2>
         <div class="row">
           <div><label class="lbl req" for="bdate">วันที่จ่าย</label><input class="field" id="bdate" type="date"></div>
           <div><label class="lbl" for="bvendor">ร้าน / แพลตฟอร์ม / ผู้รับเงิน</label><input class="field" id="bvendor" placeholder="เช่น Taobao, ร้านตลาดคลองถม" autocomplete="off"></div>
@@ -285,11 +285,11 @@
 
 <!-- off-screen render zone for the A4 cover sheet -->
 <div id="renderZone"><div class="a4" id="coverRender"></div></div>
-<script src="config.js?v=2.4.4"></script>
-<script src="logo.js?v=2.4.4"></script>
-<script src="app-core.js?v=2.4.4"></script>
-<script src="app-form.js?v=2.4.4"></script>
-<script src="app-pdf.js?v=2.4.4"></script>
-<script src="app-main.js?v=2.4.4"></script>
+<script src="config.js?v=2.5.0"></script>
+<script src="logo.js?v=2.5.0"></script>
+<script src="app-core.js?v=2.5.0"></script>
+<script src="app-form.js?v=2.5.0"></script>
+<script src="app-pdf.js?v=2.5.0"></script>
+<script src="app-main.js?v=2.5.0"></script>
 </body>
 </html>

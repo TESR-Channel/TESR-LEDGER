@@ -2,7 +2,7 @@
 function renderStep4() {
   const yes = state.hasReceipt === 'yes';
   $('s4a').classList.toggle('hidden', !yes); $('s4b').classList.toggle('hidden', yes);
-  $('s4Title').firstChild.textContent = yes ? 'ใบเสร็จ + สลิป' : 'ใบปะหน้า + หลักฐาน';
+  $('s4Title').firstChild.textContent = yes ? 'ใบเสร็จ + สลิป' : 'ใบรับรองแทนใบเสร็จ + หลักฐาน';
   $('s4Sub').textContent = state.cat.name + ' · ' + (state.who.fullName || state.who.nick);
   if (yes) { if (!$('date').value) $('date').value = todayISO(); }
   else {
