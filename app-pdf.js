@@ -2,7 +2,7 @@
 function coverHTML(m) {
   /* แบบฟอร์ม "ใบรับรองแทนใบเสร็จรับเงิน" ตามแบบที่กรมสรรพากรแนะนำ */
   const who = m.who, ap = m.approver;
-  const co = state.cfg.companyName || 'บริษัท ไทยเอ็มเบดเด็ดซิสเต็มแอนด์โรโบติกส์ จำกัด';
+  const cn = state.cfg.companyName || ''; const co = !cn || cn.indexOf('ไทยเอ็มเบดเด็ด') >= 0 ? 'บริษัท ทีอีเอสอาร์ จำกัด' : cn;   // ชื่อจดทะเบียน (ค่าเก่าในชีตตั้งค่าจะถูกแทนด้วยชื่อนี้)
   const d = thDate(m.date);
   const note = [m.ctDetail, m.vendor ? 'ร้าน/ผู้รับเงิน: ' + m.vendor : ''].filter(Boolean).join(' · ');
   const one = m.items.length === 1;
